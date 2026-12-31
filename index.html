@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LoveNest — Make a little surprise</title>
+<style>
+:root{--bg:#fff8fb;--ink:#33232d;--muted:#8b7782;--pink:#e96b9a;--pink2:#ffd9e7;--card:#fff;--line:#f1dce5;--shadow:0 12px 35px #7b385012}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+header{position:sticky;top:0;z-index:5;background:#fffafcf2;backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.nav{max-width:1100px;margin:auto;padding:14px 20px;display:flex;align-items:center;justify-content:space-between}.logo{font-weight:850;font-size:22px;letter-spacing:-.8px}.logo span{color:var(--pink)}button,.btn{border:0;border-radius:999px;background:var(--pink);color:white;padding:11px 18px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;justify-content:center;align-items:center;gap:7px}button.secondary,.btn.secondary{background:white;color:var(--ink);border:1px solid var(--line)}button:disabled{opacity:.5;cursor:not-allowed}
+main{max-width:1100px;margin:auto;padding:34px 20px 70px}.hero{text-align:center;padding:35px 10px 30px}.eyebrow{color:var(--pink);font-weight:800;text-transform:uppercase;letter-spacing:2px;font-size:11px}.hero h1{font-size:clamp(34px,6vw,58px);line-height:1.05;letter-spacing:-2px;margin:12px 0}.hero p{color:var(--muted);max-width:550px;margin:0 auto 20px}.pill{display:inline-block;border:1px solid var(--line);background:white;padding:7px 12px;border-radius:30px;color:var(--muted);font-size:12px}
+.sectionhead{display:flex;align-items:end;justify-content:space-between;gap:15px;margin:24px 0 14px}.sectionhead h2{margin:0;font-size:23px}.sectionhead small{color:var(--muted)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}.filter{background:white;color:var(--muted);border:1px solid var(--line);padding:8px 13px}.filter.active{background:#ffe5ef;color:#a83d68;border-color:#f6bfd3}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:15px}.template{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:var(--shadow);cursor:pointer;transition:.2s}.template:hover{transform:translateY(-3px);box-shadow:0 16px 35px #7b385020}.thumb{height:130px;display:grid;place-items:center;font-size:43px;position:relative;overflow:hidden}.thumb:after{content:"";position:absolute;width:130px;height:130px;border:1px solid #ffffff70;border-radius:50%}.templatebody{padding:13px}.templatebody b{display:block}.templatebody small{color:var(--muted)}.tag{font-size:10px;color:#a54c70;background:#fff0f5;padding:4px 7px;border-radius:20px;float:right}
+.panel{display:none;background:white;border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:var(--shadow);margin-top:24px}.panel.show{display:block}.editor{display:grid;grid-template-columns:1fr 1fr;gap:22px}.fields label{display:block;font-size:12px;font-weight:750;margin:12px 0 5px}.fields input,.fields textarea,.fields select{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;font:inherit;background:#fffafd;color:var(--ink)}textarea{min-height:100px;resize:vertical}.preview{min-height:350px;border-radius:18px;padding:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:linear-gradient(145deg,#ffe2ed,#fff7fa);position:relative;overflow:hidden}.preview .symbol{font-size:54px}.preview h2{font-family:Georgia,serif;font-size:32px;margin:10px 0}.preview p{max-width:420px;white-space:pre-wrap}.preview .from{color:var(--muted);font-size:13px;margin-top:15px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}.notice{color:var(--muted);font-size:12px;margin-top:10px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:28px;border-top:1px solid var(--line)}
+@media(max-width:800px){.grid{grid-template-columns:repeat(2,1fr)}.editor{grid-template-columns:1fr}.thumb{height:115px}}@media(max-width:420px){.grid{gap:9px}.templatebody{padding:10px}.thumb{height:95px}.sectionhead{align-items:start;flex-direction:column}}
+</style></head>
+<body>
+<header><div class="nav"><div class="logo">♡ Love<span>Nest</span></div><a href="#templates" class="btn secondary">Explore templates</a></div></header>
+<main>
+<section class="hero"><div class="eyebrow">little things, big feelings</div><h1>Make someone feel<br><span style="color:var(--pink)">extra special.</span></h1><p>Buat kejutan digital berisi surat, foto, kenangan, dan pesan manis. Pilih template, edit, lalu bagikan.</p><span class="pill">♡ Gratis untuk dicoba · Mobile friendly</span></section>
+<section id="templates"><div class="sectionhead"><h2>Choose your surprise</h2><small id="count">16 templates</small></div>
+<div class="filters"><button class="filter active" data-filter="All">All</button><button class="filter" data-filter="Letter">Letters</button><button class="filter" data-filter="Memory">Memories</button><button class="filter" data-filter="Surprise">Surprises</button><button class="filter" data-filter="Fun">Fun</button></div>
+<div class="grid" id="grid"></div></section>
+<section class="panel" id="studio"><div class="sectionhead"><div><div class="eyebrow">your little creation</div><h2 id="studioTitle">Customize your template</h2></div><button class="secondary" id="close">Close</button></div>
+<div class="editor"><div class="fields">
+<label>Nama penerima</label><input id="to" maxlength="45" placeholder="Untuk siapa?">
+<label>Nama pengirim</label><input id="from" maxlength="45" placeholder="Dari siapa?">
+<label>Judul</label><input id="heading" maxlength="70" placeholder="Judul kejutan">
+<label>Pesan</label><textarea id="message" maxlength="1200" placeholder="Tulis pesanmu di sini..."></textarea>
+<label>Warna tema</label><select id="theme"><option value="pink">Soft pink</option><option value="lavender">Lavender</option><option value="peach">Peach</option><option value="night">Midnight</option><option value="mint">Mint</option></select>
+<label>Emoji / simbol</label><input id="symbol" maxlength="8" value="💌">
+<div class="actions"><button id="update">Update preview</button><button class="secondary" id="share">Copy share link</button></div>
+<div class="notice" id="status">Link berisi isi pesan yang kamu buat. Siapa pun yang punya link dapat membukanya.</div>
+</div><div><div class="preview" id="preview"><div class="symbol">💌</div><h2>A little note for you</h2><p>Every little moment can become a lovely memory.</p><div class="from">With love ♡</div></div><div class="notice">Preview akan berubah sesuai isi yang kamu masukkan.</div></div></div>
+</section>
+</main><footer>Made with ♡ by LoveNest · Demo build · No payment required</footer>
+<script>
+const templates=[
+["Love Letter","Letter","💌","Write a heartfelt letter","linear-gradient(135deg,#ffd5e5,#fff0f6)"],
+["Unsent","Letter","✉️","A letter you finally want to share","linear-gradient(135deg,#e8d9f8,#fff0f7)"],
+["Sweet Note","Letter","📝","A tiny message for a special person","linear-gradient(135deg,#ffe2c9,#fff5e9)"],
+["Midnight","Surprise","🌙","A dreamy night-sky message","linear-gradient(135deg,#252b55,#9c91cb)"],
+["Tune In","Memory","🎧","A little soundtrack of your story","linear-gradient(135deg,#f6d2df,#d8d7f5)"],
+["Rewind","Memory","📼","Replay your favorite memories","linear-gradient(135deg,#d9e6f6,#f8d9e6)"],
+["Wish Cake","Surprise","🎂","Make a birthday wish","linear-gradient(135deg,#ffd9e6,#fff0c9)"],
+["Bloom","Surprise","🌷","A flower-filled surprise","linear-gradient(135deg,#fbd2df,#e3f2d7)"],
+["Birthday Surprise","Surprise","🎁","A celebratory little page","linear-gradient(135deg,#f9d1e1,#f9e5bd)"],
+["Memory Timeline","Memory","📸","Collect moments in one timeline","linear-gradient(135deg,#d8e9f7,#f8dbe8)"],
+["Snow Globe","Memory","❄️","Keep a memory in a tiny world","linear-gradient(135deg,#d6e9f7,#e8ddfb)"],
+["Date Invitation","Surprise","💐","Invite someone to a special date","linear-gradient(135deg,#fbd7df,#fbe9d2)"],
+["Unwrap","Surprise","🎀","Open a gift with a message inside","linear-gradient(135deg,#f9d1df,#e9dafa)"],
+["Proposal","Surprise","💍","Ask a meaningful question","linear-gradient(135deg,#f8d6e4,#fff3d9)"],
+["Time Capsule","Memory","⏳","A message to open in the future","linear-gradient(135deg,#d8d8f5,#f9d9e7)"],
+["Couple Mini-Games","Fun","🧩","A playful question game for two","linear-gradient(135deg,#d5eee5,#fbe0eb)"]
+];
+let chosen=templates[0];
+const $=id=>document.getElementById(id);
+function render(filter="All"){const list=templates.filter(t=>filter==="All"||t[1]===filter);$("grid").innerHTML=list.map((t)=>`<article class="template" data-name="${t[0]}"><div class="thumb" style="background:${t[4]}">${t[2]}</div><div class="templatebody"><span class="tag">${t[1]}</span><b>${t[0]}</b><small>${t[3]}</small></div></article>`).join("");$("count").textContent=list.length+" templates";document.querySelectorAll(".template").forEach(el=>el.onclick=()=>openTemplate(templates.find(t=>t[0]===el.dataset.name)));}
+document.querySelectorAll(".filter").forEach(b=>b.onclick=()=>{document.querySelectorAll(".filter").forEach(x=>x.classList.remove("active"));b.classList.add("active");render(b.dataset.filter)});
+function openTemplate(t){chosen=t;$("studio").classList.add("show");$("studioTitle").textContent=t[0];$("heading").value=t[0];$("symbol").value=t[2];$("message").value=`Hi ${$("to").value||"there"},\\n\\nI made this little page just for you. I hope it makes your day a bit brighter. ♡` ;update();$("studio").scrollIntoView({behavior:"smooth",block:"start"});}
+function update(){let theme=$("theme").value;let colors={pink:["#ffe2ed","#fff7fa"],lavender:["#e9e0fb","#faf7ff"],peach:["#ffe4d5","#fff8f1"],night:["#222747","#4c4774"],mint:["#dff3e9","#f6fff9"]};let c=colors[theme];$("preview").style.background=`linear-gradient(145deg,${c[0]},${c[1]})`;$("preview").style.color=theme==="night"?"white":"#33232d";$("preview").innerHTML=`<div class="symbol">${escapeHtml($("symbol").value||chosen[2])}</div><div style="font-size:12px;letter-spacing:2px;text-transform:uppercase;opacity:.7">${escapeHtml($("to").value||"A LITTLE SURPRISE FOR YOU")}</div><h2>${escapeHtml($("heading").value||chosen[0])}</h2><p>${escapeHtml($("message").value||"Write your message here...")}</p><div class="from">With love, ${escapeHtml($("from").value||"♡")}</div>`;}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+["to","from","heading","message","theme","symbol"].forEach(id=>$(id).addEventListener("input",update));
+$("update").onclick=update;$("close").onclick=()=>$("studio").classList.remove("show");
+function payload(){return {template:chosen[0],to:$("to").value,from:$("from").value,heading:$("heading").value,message:$("message").value,theme:$("theme").value,symbol:$("symbol").value};}
+$("share").onclick=async()=>{let data=btoa(unescape(encodeURIComponent(JSON.stringify(payload()))));let url=location.href.split("#")[0]+"#gift="+data;try{await navigator.clipboard.writeText(url);$("status").textContent="Share link berhasil disalin! Kirim link itu ke penerimanya."}catch(e){$("status").textContent=url;prompt("Salin link ini:",url)}};
+function loadShared(){let m=location.hash.match(/gift=([^&]+)/);if(!m)return;try{let d=JSON.parse(decodeURIComponent(escape(atob(m[1]))));let t=templates.find(x=>x[0]===d.template)||templates[0];chosen=t;$("studio").classList.add("show");$("studioTitle").textContent=t[0];["to","from","heading","message","theme","symbol"].forEach(k=>{if(d[k]!==undefined)$(k).value=d[k]});update();$("studio").scrollIntoView();$("status").textContent="Kamu sedang melihat kejutan yang dibagikan."}catch(e){}}
+render();loadShared();
+</script></body></html>
