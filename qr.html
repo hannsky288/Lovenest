@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#fff7fa">
+<title>LoveNest — QR Code Maker</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+:root{--pink:#e65b96;--ink:#35232d;--muted:#8e7c86;--line:#f0dfe7;--bg:#fff8fb}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+header{height:76px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 max(20px,calc((100% - 1050px)/2));position:sticky;top:0;z-index:2}
+.brand{font-size:24px;font-weight:850;letter-spacing:-1px}.brand span{color:var(--pink)}.brand a{color:inherit;text-decoration:none}
+main{max-width:900px;margin:34px auto;padding:0 18px 50px}.intro{text-align:center;margin:0 auto 26px}.intro h1{font-family:Georgia,serif;font-size:clamp(30px,6vw,43px);margin:0 0 9px}.intro p{color:var(--muted);margin:0;line-height:1.6}
+.panel{background:white;border:1px solid var(--line);border-radius:25px;padding:clamp(18px,4vw,34px);box-shadow:0 12px 35px #7e31500c}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:25px}.field{margin-bottom:18px}label{display:block;font-weight:750;font-size:14px;margin-bottom:8px}input,select{width:100%;border:1px solid var(--line);border-radius:14px;padding:14px 15px;font:inherit;color:var(--ink);background:#fff;outline:none}input:focus,select:focus{border-color:var(--pink);box-shadow:0 0 0 3px #e65b9618}.hint{font-size:12px;color:var(--muted);margin-top:7px;line-height:1.5}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}button{border:0;border-radius:999px;padding:13px 20px;font:700 14px inherit;cursor:pointer}.primary{background:var(--pink);color:#fff;box-shadow:0 5px 14px #e65b9633}.secondary{background:#fff;border:1px solid var(--line);color:var(--ink)}button:active{transform:translateY(1px)}
+.preview{background:linear-gradient(145deg,#ffe7f0,#fff5f8);border:1px solid #f8d9e5;border-radius:22px;padding:24px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:360px}
+.preview .eyebrow{font-size:12px;letter-spacing:3px;color:#9b7485;margin:0 0 12px}.preview h2{font: bold 27px Georgia,serif;margin:0 0 9px}.preview p{font-size:13px;color:#8c7580;margin:0 0 18px}
+#qrcode{background:white;padding:13px;border-radius:15px;display:inline-flex;align-items:center;justify-content:center;min-width:210px;min-height:210px;box-shadow:0 7px 20px #6d294512}
+#qrcode img,#qrcode canvas{max-width:100%;height:auto!important}
+.status{font-size:12px;color:var(--muted);margin-top:13px;overflow-wrap:anywhere;max-width:100%}.foot{text-align:center;color:var(--muted);font-size:12px;margin-top:18px}
+@media(max-width:680px){main{margin-top:22px}.grid{grid-template-columns:1fr}.preview{min-height:330px}.panel{border-radius:20px}}
+</style>
+</head>
+<body>
+<header><div class="brand"><a href="./">♡ Love<span>Nest</span></a></div><span style="font-size:12px;color:#9b8992">QR Code Maker</span></header>
+<main>
+  <div class="intro"><h1>Make it a little more special ♡</h1><p>Buat QR Code untuk membuka halaman kejutan LoveNest kamu.</p></div>
+  <section class="panel">
+    <div class="grid">
+      <div>
+        <div class="field"><label for="url">Link halaman kejutan</label><input id="url" type="url" placeholder="https://lovenest-14m.pages.dev/..." autocomplete="url"><div class="hint">Tempel link yang sudah bisa dibuka oleh orang lain. QR akan mengarah ke link ini.</div></div>
+        <div class="field"><label for="caption">Judul QR (opsional)</label><input id="caption" maxlength="48" value="A little surprise for you ♡"></div>
+        <div class="field"><label for="dark">Warna QR</label><select id="dark"><option value="#35232d">Cocoa</option><option value="#e65b96">Love pink</option><option value="#8c5bba">Lavender</option><option value="#315b50">Sage green</option></select></div>
+        <div class="field"><label for="light">Warna latar QR</label><select id="light"><option value="#ffffff">White</option><option value="#fff1f6">Soft pink</option><option value="#fff8e9">Cream</option></select></div>
+        <div class="actions"><button class="primary" id="generate">Generate QR Code</button><button class="secondary" id="download">Download PNG</button></div>
+        <div class="hint" id="message" role="status">Masukkan link, lalu tekan Generate QR Code.</div>
+      </div>
+      <div class="preview">
+        <p class="eyebrow">A LITTLE SURPRISE</p><h2 id="previewTitle">A little surprise for you ♡</h2><p>Scan to open your special page</p>
+        <div id="qrcode" aria-label="QR code preview"><span style="font-size:13px;color:#9b8992;padding:20px">QR kamu akan muncul di sini ♡</span></div>
+        <div class="status" id="target">Belum ada link</div>
+      </div>
+    </div>
+  </section>
+  <div class="foot">Made with ♡ by LoveNest · QR generator gratis</div>
+</main>
+<script>
+const urlInput=document.getElementById('url'), titleInput=document.getElementById('caption');
+const qrBox=document.getElementById('qrcode'), message=document.getElementById('message');
+let qr=null, generatedUrl='';
+function validUrl(value){try{const u=new URL(value);return u.protocol==='https:'||u.protocol==='http:'}catch(e){return false}}
+function makeQR(){
+ const value=urlInput.value.trim();
+ if(!validUrl(value)){message.textContent='Masukkan link lengkap yang valid (diawali https:// atau http://).';urlInput.focus();return}
+ if(typeof QRCode==='undefined'){message.textContent='Library QR belum termuat. Periksa koneksi internet lalu refresh halaman.';return}
+ qrBox.innerHTML='';
+ const dark=document.getElementById('dark').value, light=document.getElementById('light').value;
+ qr=new QRCode(qrBox,{text:value,width:220,height:220,colorDark:dark,colorLight:light,correctLevel:QRCode.CorrectLevel.H});
+ generatedUrl=value;
+ document.getElementById('previewTitle').textContent=titleInput.value.trim()||'A little surprise for you ♡';
+ document.getElementById('target').textContent=value;
+ message.textContent='QR Code berhasil dibuat. Kamu bisa download PNG.';
+}
+document.getElementById('generate').addEventListener('click',makeQR);
+titleInput.addEventListener('input',()=>document.getElementById('previewTitle').textContent=titleInput.value.trim()||'A little surprise for you ♡');
+document.getElementById('download').addEventListener('click',()=>{
+ if(!generatedUrl||!qr){message.textContent='Generate QR Code dulu sebelum download.';return}
+ const canvas=qrBox.querySelector('canvas');
+ const img=qrBox.querySelector('img');
+ let data=canvas?canvas.toDataURL('image/png'):img?.src;
+ if(!data){message.textContent='QR belum siap. Coba generate lagi.';return}
+ const a=document.createElement('a');a.href=data;a.download='lovenest-qr.png';document.body.appendChild(a);a.click();a.remove();
+ message.textContent='Download dimulai: lovenest-qr.png';
+});
+</script>
+</body>
+</html>
